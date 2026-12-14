@@ -1,10 +1,11 @@
 {
   "name": "excel2json",
   "version": "1.0.0",
-  "description": "",
+  "description": "Chuyen sheet dau tien cua file Excel (.xls/.xlsx) sang JSON",
   "main": "excel2json.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node excel2json.js",
+    "build": "pkg . --compress GZip"
   },
   "keywords": [],
   "author": "",
@@ -14,9 +15,16 @@
     "xlsx": "^0.18.5"
   },
   "bin": "excel2json.js",
-"pkg": {
-  "assets": [
-    "node_modules/xlsx/**/*"
-  ]
-}
+  "pkg": {
+    "targets": [
+      "node22-win-x64"
+    ],
+    "outputPath": "exe",
+    "assets": [
+      "node_modules/xlsx/**/*"
+    ]
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^6.26.3"
+  }
 }

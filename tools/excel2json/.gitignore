@@ -1,0 +1,7 @@
+# File exe build ra (~61 MB) - khong commit, build lai bang "setup.cmd build".
+# Cac file khac trong exe\ (run.cmd, run.ps1, setup.cmd, huong_dan.md) VAN duoc commit.
+exe/*.exe
+
+# Thu vien moi cai them (vd. @yao-pkg/pkg de build exe).
+# Cac file node_modules da commit truoc day (xlsx) van duoc git theo doi binh thuong.
+node_modules/
