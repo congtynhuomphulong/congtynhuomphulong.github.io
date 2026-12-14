@@ -229,6 +229,146 @@
     .status.err {
       color: var(--err);
     }
+
+    /* 3 nộp file excel chấm công */
+    .cc-btn {
+      padding: 9px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cc-btn:hover {
+      background: #1a5fd0;
+    }
+
+    .cc-btn:disabled {
+      opacity: .6;
+      cursor: progress;
+    }
+
+    .cc-btn.phu {
+      background: #fff;
+      color: var(--accent);
+    }
+
+    .cc-btn.phu:hover {
+      background: #f2f3f5;
+    }
+
+    #ccImportStatus {
+      margin: 10px 0;
+      white-space: pre-line;
+    }
+
+    #ccImportStatus:empty {
+      display: none;
+    }
+
+    .status.ok {
+      color: var(--ok);
+    }
+
+    .cc-table {
+      border-collapse: collapse;
+      margin: 6px 0 10px;
+    }
+
+    .cc-table th,
+    .cc-table td {
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      text-align: left;
+    }
+
+    .cc-table th {
+      background: #f2f3f5;
+    }
+
+    .cc-table input {
+      width: 64px;
+      padding: 2px 6px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      font: inherit;
+    }
+
+    .cc-table input.warn {
+      border-color: var(--err);
+      background: #fdecec;
+    }
+
+    .cc-tag {
+      margin-left: 6px;
+      font-size: 12px;
+    }
+
+    .cc-chua {
+      color: var(--err);
+    }
+
+    .cc-moi {
+      padding: 0 6px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      color: var(--accent);
+    }
+
+    ul.cc-thang {
+      margin: 0 0 8px;
+      padding-left: 22px;
+    }
+
+    .cc-note {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      background: #f2f3f5;
+      color: var(--muted);
+    }
+
+    #ccImportWriteWrap {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    #ccImportWriteWrap[hidden] {
+      display: none;
+    }
+
+    #ccGh {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .cc-gh-hang {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    #ccGhToken {
+      flex: 1 1 240px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    #ccGhTrangThai {
+      margin: 8px 0 0;
+      white-space: pre-line;
+    }
   </style>
 </head>
 
@@ -249,34 +389,73 @@
       <div class="tiles">
         <a class="tile" href="ktNhanSu.html">
           <span class="no">1</span>
-          <span><b>👤 Nhân sự</b><span class="d">Tạo nhân viên mới, sửa thông tin, KPI mặc định, chính sách lương (_config.json).</span></span>
+          <span><b>👤 Nhân sự</b><span class="d">Tạo nhân viên mới, sửa thông tin, KPI mặc định, chính sách lương
+              (_config.json).</span></span>
           <span class="arrow">→</span>
         </a>
         <a class="tile" href="ktchamcong.html">
           <span class="no">2</span>
-          <span><b>📅 Chấm công</b><span class="d">Bảng chấm công tháng từ máy chấm công, chỉnh ngày nghỉ, xuất Excel.</span></span>
+          <span><b>📅 Chấm công</b><span class="d">Bảng chấm công tháng từ máy chấm công, chỉnh ngày nghỉ, xuất
+              Excel.</span></span>
           <span class="arrow">→</span>
         </a>
         <a class="tile" href="ktTinhLuong.html">
           <span class="no">3</span>
-          <span><b>💰 Bảng lương</b><span class="d">Tính lương tháng, KPI / thưởng, phiếu lương cá nhân (in / PDF), xuất Excel.</span></span>
+          <span><b>💰 Bảng lương</b><span class="d">Tính lương tháng, KPI / thưởng, phiếu lương cá nhân (in / PDF), xuất
+              Excel.</span></span>
           <span class="arrow">→</span>
         </a>
       </div>
     </section>
     <section class="card">
       <h2><span class="step">2</span> Dữ liệu nhân viên — tải về máy (lần đầu trên mỗi máy)</h2>
-      <p class="muted" style="margin:0 0 10px">Thông tin nhân viên (lương, KPI…) không để trên trang web. Mỗi máy cần tải về một lần theo đường link dưới đây:</p>
+      <p class="muted" style="margin:0 0 10px">Thông tin nhân viên (lương, KPI…) không để trên trang web. Mỗi máy cần
+        tải về một lần theo đường link dưới đây:</p>
       <div class="links" id="links"><span class="muted">Đang đọc links.txt…</span></div>
       <ol class="guide">
         <li>Bấm đường link ở trên (mở tab mới) và <b>đăng nhập bằng tài khoản đã được cấp quyền</b>.</li>
-        <li>Tải thư mục về máy. Trên Google Drive: bấm chuột phải vào thư mục (hoặc nút <b>⋮</b>) → <b>Tải xuống</b>; Drive sẽ nén thành một file <code>.zip</code>.</li>
-        <li><b>Giải nén tại máy</b>: chuột phải file <code>.zip</code> → <b>Extract All…</b> (Giải nén tất cả) → chọn nơi lưu, ví dụ <code>D:\PhuLong\nhanvien</code>.<br>
-          Thư mục sau khi giải nén phải có <code>danhsach_nhanvien.json</code>, <code>_config.json</code> và các file <code>PL001-2026_TEN.json</code>…</li>
-        <li>Mở trang <b>Nhân sự</b> hoặc <b>Bảng lương</b> → bấm <b>📂 Chọn thư mục nhân viên…</b> → chọn thư mục vừa giải nén → bấm <b>Cho phép</b> khi trình duyệt hỏi. Trang sẽ nhớ thư mục cho các lần sau.</li>
-        <li>Dùng <b>Chrome</b> hoặc <b>Edge</b> (trình duyệt khác không ghi được file). Dữ liệu chỉ nằm trên máy bạn — sửa xong (thêm nhân viên, lưu KPI…) thì báo admin để cập nhật lên thư mục chung.</li>
+        <li>Tải thư mục về máy. Trên Google Drive: bấm chuột phải vào thư mục (hoặc nút <b>⋮</b>) → <b>Tải xuống</b>;
+          Drive sẽ nén thành một file <code>.zip</code>.</li>
+        <li><b>Giải nén tại máy</b>: chuột phải file <code>.zip</code> → <b>Extract All…</b> (Giải nén tất cả) → chọn
+          nơi lưu, ví dụ <code>D:\PhuLong\nhanvien</code>.<br>
+          Thư mục sau khi giải nén phải có <code>danhsach_nhanvien.json</code>, <code>_config.json</code> và các file
+          <code>PL001-2026_TEN.json</code>…</li>
+        <li>Mở trang <b>Nhân sự</b> hoặc <b>Bảng lương</b> → bấm <b>📂 Chọn thư mục nhân viên…</b> → chọn thư mục vừa
+          giải nén → bấm <b>Cho phép</b> khi trình duyệt hỏi. Trang sẽ nhớ thư mục cho các lần sau.</li>
+        <li>Dùng <b>Chrome</b> hoặc <b>Edge</b> (trình duyệt khác không ghi được file). Dữ liệu chỉ nằm trên máy bạn —
+          sửa xong (thêm nhân viên, lưu KPI…) thì báo admin để cập nhật lên thư mục chung.</li>
       </ol>
       <div class="admin">⚠ Vui lòng liên hệ admin nếu bạn không có quyền access đường link này.</div>
+    </section>
+
+    <section class="card" id="ccImport">
+      <h2><span class="step">3</span> Nộp file chấm công</h2>
+      <p class="muted" style="margin:0 0 10px">Chọn file báo cáo chấm công (<code>.xls</code> hoặc <code>.xlsx</code>)
+        xuất từ máy chấm công. Trang sẽ ánh xạ nhân viên và chuẩn bị dữ liệu cho <code>data/&lt;năm&gt;/t&lt;tháng&gt;</code>.</p>
+      <button type="button" class="cc-btn" id="ccImportBtn">📥 Nộp file excel chấm công</button>
+      <input type="file" id="ccImportFile" accept=".xls,.xlsx" hidden>
+      <div class="status" id="ccImportStatus" role="status" aria-live="polite"></div>
+      <div id="ccImportTableWrap" hidden></div>
+      <div id="ccImportSummary" hidden></div>
+      <div id="ccImportWriteWrap" hidden>
+        <button type="button" class="cc-btn" id="ccImportWriteBtn">💾 Ghi vào thư mục</button>
+        <button type="button" class="cc-btn phu" id="ccImportDoiThuMuc">📂 Chọn thư mục khác…</button>
+        <span class="muted">Chọn đúng thư mục <code>data</code> của website.</span>
+      </div>
+      <div class="admin" id="ccImportNoFsa" hidden>⚠ Trình duyệt này không ghi được file (cần Chrome hoặc Edge). Vẫn chọn
+        file và xem bảng được, nhưng không ghi vào thư mục được.</div>
+      <div id="ccGh">
+        <b>Kết nối GitHub</b>
+        <span class="muted">— dán token (PAT) một lần, máy này sẽ nhớ cho các lần sau.</span>
+        <div class="cc-gh-hang">
+          <input type="password" id="ccGhToken" autocomplete="off" placeholder="Dán token GitHub vào đây"
+            aria-label="Token GitHub">
+          <button type="button" class="cc-btn phu" id="ccGhLuu">Lưu</button>
+          <button type="button" class="cc-btn phu" id="ccGhXoa">Xóa token</button>
+          <button type="button" class="cc-btn" id="ccImportPushBtn" hidden>⬆ Đẩy lên GitHub</button>
+        </div>
+        <div class="status" id="ccGhTrangThai" role="status" aria-live="polite"></div>
+      </div>
     </section>
 
   </main>
@@ -310,6 +489,12 @@
       })();
     })();
   </script>
+  <script src="lib/exceljs.min.js"></script>
+  <script src="lib/chamcong-doc-excel.js"></script>
+  <script src="lib/chamcong-dung-json.js"></script>
+  <script src="lib/chamcong-ghi-file.js"></script>
+  <script src="lib/chamcong-github.js"></script>
+  <script src="convertExcel2json.js"></script>
 </body>
 
 </html>
