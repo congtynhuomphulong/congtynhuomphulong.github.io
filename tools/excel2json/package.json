@@ -1,0 +1,22 @@
+{
+  "name": "excel2json",
+  "version": "1.0.0",
+  "description": "",
+  "main": "excel2json.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "xlsx": "^0.18.5"
+  },
+  "bin": "excel2json.js",
+"pkg": {
+  "assets": [
+    "node_modules/xlsx/**/*"
+  ]
+}
+}
