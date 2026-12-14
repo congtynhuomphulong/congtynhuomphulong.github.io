@@ -6,21 +6,24 @@
     </p>
     <select id="select_NV" name="Select Staff" class="widget">
         <option id="select_all" value="-1" selected="selected">All</option>
-        <option id="select_NV0" value="0"></option>
-        <option id="select_NV1" value="1"></option>
-        <option id="select_NV2" value="2"></option>
-        <option id="select_NV3" value="3"></option>
-        <option id="select_NV4" value="4"></option>
-        <option id="select_NV5" value="5"></option>
-        <option id="select_NV6" value="6"></option>
-        <option id="select_NV7" value="7"></option>
-        <option id="select_NV8" value="8"></option>
-        <option id="select_NV9" value="9"></option>
-		<option id="select_NV10" value="10"></option>
-		<option id="select_NV11" value="11"></option>
     </select>
     <p>Hard refresh: Ctrl + F5 (Ctrl + Fn + F5) || Ctrl+ "Refresh" button</p>
-    <h2>Bảng chấm công tháng <span id="month"></span></h2>
+    <h2>Bảng chấm công</h2>
+<style>
+  .thang-combo { position: relative; display: inline-block; }
+  .thang-nut { min-width: 150px; text-align: left; padding: 4px 8px; cursor: pointer; }
+  /* 5 dòng hiển thị (mỗi dòng 1.6em), các tháng cũ hơn cuộn bằng scrollbar */
+  .thang-ds { position: absolute; top: 100%; left: 0; z-index: 10; margin: 0; padding: 0; list-style: none;
+              min-width: 100%; max-height: 8em; overflow-y: auto; background: #fff; border: 1px solid #999;
+              box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .thang-ds li { line-height: 1.6em; padding: 0 .6em; cursor: pointer; white-space: nowrap; }
+  .thang-ds li:hover, .thang-ds li[aria-selected="true"] { background: #e3f2fd; }
+</style>
+<label>Tháng: <span id="thang_combo" class="thang-combo">
+    <button type="button" id="select_thang" class="widget thang-nut" aria-haspopup="listbox" aria-expanded="false"></button>
+    <ul id="thang_ds" class="thang-ds" role="listbox" hidden></ul>
+</span></label>
+<p id="loi" style="color:#c62828"></p>
 </div>
 <table>
     <colgroup>
@@ -70,6 +73,7 @@
     <tbody id="tbody"></tbody>
 </table>
 
+<script src="../js/scripts.js"></script>
 <script>
     // http://localhost:5051/index.html?deubg=true
     const params = new URLSearchParams(window.location.search);
@@ -91,19 +95,64 @@
     ];
     var holidayMap = new Map();
     async function load() {
-        const text = await loadMonths();
-        var months = text.split('\n');
-        var mPath = months[months.length - 1];
+        const months = (await loadMonths()).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const nut = document.getElementById("select_thang");
+        const ds = document.getElementById("thang_ds");
+        const nhanThang = m => "Tháng " + m.split("/t")[1] + "/" + m.split("/")[0];
+        // Sắp theo năm rồi tháng, tháng mới nhất lên đầu (không phụ thuộc thứ tự dòng trong months.txt)
+        const soThang = m => Number(m.split("/")[0]) * 100 + Number(m.split("/t")[1]);
+        const xep = [...months].sort((a, b) => soThang(b) - soThang(a));
+        const danhDauChon = m => ds.querySelectorAll("li").forEach(li =>
+            li.setAttribute("aria-selected", String(li.dataset.value === m)));
+        const chonThang = m => {
+            nut.textContent = nhanThang(m);
+            danhDauChon(m);
+            ds.hidden = true;
+            nut.setAttribute("aria-expanded", "false");
+            renderThang(m);
+        };
+        xep.forEach(m => {
+            const li = document.createElement("li");
+            li.setAttribute("role", "option");
+            li.dataset.value = m;
+            li.textContent = nhanThang(m);
+            li.onclick = () => chonThang(m);
+            ds.appendChild(li);
+        });
+        nut.onclick = () => {
+            ds.hidden = !ds.hidden;
+            nut.setAttribute("aria-expanded", String(!ds.hidden));
+        };
+        document.addEventListener("click", e => {
+            if (!e.target.closest("#thang_combo")) { ds.hidden = true; nut.setAttribute("aria-expanded", "false"); }
+        });
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") { ds.hidden = true; nut.setAttribute("aria-expanded", "false"); }
+        });
+        // ?thang=2026/t10 để mở tháng khác; không có thì lấy tháng mới nhất (đầu danh sách)
+        const mac = params.get("thang") || xep[0];
+        nut.textContent = nhanThang(mac);
+        danhDauChon(mac);
+        await renderThang(mac);
+    }
+
+    async function renderThang(mPath) {
         var noPath = mPath.split('t');
         var thang = noPath[noPath.length - 1];
         var nam = mPath.split('/')[0];
-        document.getElementById("month").textContent = thang +"/"+ nam;
         const {days, thu} = getSalaryCycle(thang, nam);
         holidayMap = await loadHolidayMap();
 
-        const employees = await Promise.all(
-            employeeFiles.map(f => fetch("../data/" + mPath + "/" + f).then(r => r.json()))
-        );
+        // Chỉ lấy nhân viên có file trong tháng này (không có quẹt thẻ thì không có file)
+        const employees = (await Promise.all(
+            employeeFiles.map(f => fetch("../data/" + mPath + "/" + f).then(r => r.ok ? r.json() : null).catch(() => null))
+        )).filter(e => e);
+
+        // Danh sách chọn nhân viên lấy theo đúng các cột đang hiển thị
+        const selNV = document.getElementById("select_NV");
+        selNV.length = 1;
+        employees.forEach((e, idx) => selNV.add(new Option(idx + 1 + " - " + e.name, String(idx))));
+        selNV.value = "-1";
 
         const thead = document.getElementById("thead");
         const tbody = document.getElementById("tbody");
@@ -116,7 +165,6 @@
 
         employees.forEach((e, idx) => {
             row1 += `<th colspan="3" class="emp-${idx}">${e.name}</th>`;
-            document.getElementById("select_NV" + idx).textContent = idx + 1 + " - " + e.name;
 
         });
         row1 += "</tr>";
@@ -134,6 +182,7 @@
         thead.innerHTML = row1 + row2;
 
         /* ===== Body ===== */
+        var bang = "";
         var dayStr = "";
         days.forEach((d, i) => {
             if (d < 10) {
@@ -173,8 +222,9 @@
             });
 
             row += "</tr>";
-            tbody.innerHTML += row;
+            bang += row;
         });
+        tbody.innerHTML = bang;
     }
 
     function loadMonths() {
@@ -182,7 +232,7 @@
                 .then((res) => res.text())
                 .then((text) => {
                     return text;
-                }).catch((e) => console.error(e));
+                });
         }
 
 
@@ -191,7 +241,9 @@
             return holidayMap.has(key);
         }
 
-        load();
+        load().catch(err => {
+            document.getElementById("loi").textContent = "Lỗi: " + err.message;
+        });
 
 </script>
 <!-- </section> -->

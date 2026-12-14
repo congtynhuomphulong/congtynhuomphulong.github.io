@@ -132,15 +132,23 @@
     return '';
   }
 
+  // Sắp theo ID Nhân Viên tăng dần; dòng chưa có ID nằm cuối. Chỉ sắp khi hiển thị, không đổi S.banDo.
+  function soSanhNhanVien(a, b) {
+    const chuaCo = (x) => (x.idNhanVien ? 0 : 1);
+    if (chuaCo(a) !== chuaCo(b)) return chuaCo(a) - chuaCo(b);
+    return (Number(a.idNhanVien) - Number(b.idNhanVien)) ||
+      String(a.idNguoi).localeCompare(String(b.idNguoi), 'en', { numeric: true });
+  }
+
   function veBang() {
-    const dong = S.banDo.map(x => {
+    const dong = [...S.banDo].sort(soSanhNhanVien).map(x => {
       const id = String(x.idNhanVien || '');
-      return `<tr><td>${h(x.idNguoi)}</td>` +
-        `<td><input class="cc-id${id ? '' : ' warn'}" data-id-nguoi="${h(x.idNguoi)}" value="${h(id)}" inputmode="numeric" aria-label="ID Nhân Viên của ${h(x.name)}">` +
+      return `<tr><td><input class="cc-id${id ? '' : ' warn'}" data-id-nguoi="${h(x.idNguoi)}" value="${h(id)}" inputmode="numeric" aria-label="ID Nhân Viên của ${h(x.name)}">` +
         `<span class="cc-tag">${nhanDong(x)}</span></td>` +
+        `<td>${h(x.idNguoi)}</td>` +
         `<td>${h(x.name)}</td></tr>`;
     }).join('');
-    el.tableWrap.innerHTML = '<table class="cc-table"><thead><tr><th>ID Người</th><th>ID Nhân Viên</th><th>Name</th></tr></thead>' +
+    el.tableWrap.innerHTML = '<table class="cc-table"><thead><tr><th>ID Nhân Viên</th><th>ID Người</th><th>Name</th></tr></thead>' +
       `<tbody>${dong}</tbody></table>`;
     el.tableWrap.hidden = false;
   }
