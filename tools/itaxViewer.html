@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Xem tờ khai thuế BĐS</title>
+    <style>
+        :root {
+            --blue: #005a9c;
+            --light: #eef6fc;
+            --line: #9ba9b5;
+            --ink: #17212b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: #e7edf2;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+        }
+
+        .toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 12px max(16px, calc((100% - 1120px)/2));
+            background: #053c68;
+            color: #fff;
+            box-shadow: 0 2px 8px #0004;
+        }
+
+        .toolbar strong {
+            font-size: 16px;
+            margin-right: auto;
+        }
+
+        .button {
+            padding: 9px 14px;
+            color: #fff;
+            background: #0b78bf;
+            border: 1px solid #65b9ec;
+            border-radius: 4px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .button:hover {
+            background: #1190df;
+        }
+
+        input[type=file] {
+            display: none;
+        }
+
+        .hint {
+            margin: 18px auto 0;
+            max-width: 1100px;
+            padding: 10px 16px;
+            background: #fff4d6;
+            border: 1px solid #edcd7d;
+            border-radius: 4px;
+        }
+
+        #document {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 18px auto;
+            padding: 16mm 13mm;
+            background: #fff;
+            box-shadow: 0 2px 18px #0003;
+        }
+
+        .gov {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 20px;
+            text-align: center;
+            line-height: 1.45;
+        }
+
+        .gov b {
+            text-transform: uppercase;
+        }
+
+        .rule {
+            width: 65%;
+            margin: 5px auto;
+            border-top: 1px solid #111;
+        }
+
+        h1 {
+            margin: 26px 0 4px;
+            color: #004f8a;
+            text-align: center;
+            font-size: 21px;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            margin: 0 0 20px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: normal;
+        }
+
+        .meta {
+            margin-bottom: 18px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .section {
+            margin-top: 17px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #004f8a;
+        }
+
+        .info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0 24px;
+        }
+
+        .field {
+            display: flex;
+            min-height: 29px;
+            align-items: end;
+            padding: 5px 0;
+            border-bottom: 1px dotted #88949e;
+        }
+
+        .field.wide {
+            grid-column: 1 / -1;
+        }
+
+        .label {
+            flex: 0 0 auto;
+            font-weight: bold;
+        }
+
+        .value {
+            padding-left: 6px;
+            font-weight: normal;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 8px;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        th,
+        td {
+            padding: 6px 5px;
+            border: 1px solid var(--line);
+            vertical-align: top;
+        }
+
+        th {
+            background: var(--light);
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        td.center {
+            text-align: center;
+        }
+
+        td.number {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        tfoot {
+            font-weight: bold;
+            background: #f3f6f8;
+        }
+
+        .summary {
+            width: 55%;
+            margin-left: auto;
+            margin-top: 16px;
+            font-size: 13px;
+        }
+
+        .summary div {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #aaa;
+        }
+
+        .summary b:last-child {
+            color: #b02020;
+        }
+
+        .signatures {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 42px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .signature-space {
+            height: 70px;
+        }
+
+        .empty {
+            color: #75818a;
+            font-style: italic;
+            text-align: center;
+            padding: 25px;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 10mm;
+            }
+
+            body {
+                background: #fff;
+            }
+
+            .toolbar,
+            .hint {
+                display: none;
+            }
+
+            #document {
+                width: auto;
+                min-height: 0;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width:850px) {
+            #document {
+                width: 100%;
+                min-height: auto;
+                padding: 22px 14px;
+            }
+
+            .info {
+                grid-template-columns: 1fr;
+            }
+
+            .summary {
+                width: 100%;
+            }
+
+            .toolbar strong {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="toolbar">
+        <strong>TRA CỨU TỜ KHAI THUẾ BẤT ĐỘNG SẢN</strong>
+        <label class="button" for="xmlFile">Chọn file XML</label>
+        <input id="xmlFile" type="file" accept=".xml,text/xml,application/xml">
+
+        
+        <button class="button" id="printPdf" type="button">In / Lưu PDF</button>
+    </div>
+    <div class="hint" id="hint">Chọn file XML để xem tờ khai. Dữ liệu chỉ được xử lý trên trình duyệt của bạn.</div>
+    <main id="document">
+        <p class="empty">Chưa có dữ liệu XML.</p>
+    </main>
+
+    <script>
+        (() => {
+            // XML nguồn có default namespace, vì vậy dùng getElementsByTagNameNS thay cho CSS selector.
+            const nodes = (root, tag) => [...root.getElementsByTagNameNS("*", tag)];
+            const node = (root, tag) => nodes(root, tag)[0] || null;
+            const text = (root, tag) => node(root, tag)?.textContent.trim() || "";
+            const money = value => value === "" ? "" : Number(value).toLocaleString("vi-VN");
+            const date = value => /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.slice(8, 10) + "/" + value.slice(5, 7) + "/" + value.slice(0, 4) : value;
+            const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
+            const field = (label, value, wide = false) => `<div class="field ${wide ? "wide" : ""}"><span class="label">${label}:</span><span class="value">${escape(value) || " "}</span></div>`;
+
+            function render(xmlText) {
+                const xml = new DOMParser().parseFromString(xmlText, "application/xml");
+                if (xml.querySelector("parsererror")) throw new Error("File XML không hợp lệ.");
+                const tax = node(xml, "TKhaiThue"), person = node(xml, "NNT"), main = node(xml, "CTieuTKhaiChinh");
+                if (!tax || !person || !main) throw new Error("Không nhận diện được cấu trúc hồ sơ khai thuế trong XML.");
+
+                const appendix = node(xml, "PLuc_01_BK_BDS");
+                const rows = appendix ? nodes(appendix, "CTietBKeBDS") : [];
+                const paymentInfo = node(main, "HoTroThongTinNopThue");
+                const payments = paymentInfo ? nodes(paymentInfo, "ChiTietThongTinNopTHue") : [];
+                const total = appendix ? node(appendix, "TongCong") : null;
+                const individual = node(main, "CaNhanKeKhai");
+                const doc = document.querySelector("#document");
+                doc.innerHTML = `
+      <header class="gov">
+        <div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br>Độc lập - Tự do - Hạnh phúc<div class="rule"></div></div>
+        <div><b>TỜ KHAI THUẾ ĐỐI VỚI HOẠT ĐỘNG<br>CHO THUÊ BẤT ĐỘNG SẢN</b><br><small>Mẫu ${escape(text(tax, "moTaBMau"))} &nbsp; | &nbsp; Mã tờ khai: ${escape(text(tax, "maTKhai"))}</small></div>
+      </header>
+      <h1>${escape(text(tax, "tenTKhai"))}</h1>
+      <div class="meta">Kỳ khai thuế: ${escape(text(tax, "kyKKhai"))} &nbsp; • &nbsp; Lần nộp: ${escape(text(tax, "soLan"))} &nbsp; • &nbsp; Ngày lập: ${date(text(tax, "ngayLapTKhai"))}</div>
+
+      <div class="section">I. Thông tin người nộp thuế</div>
+      <div class="info">
+        ${field("Tên người nộp thuế", text(person, "tenNNT"))}
+        ${field("Mã số thuế", text(person, "mst"))}
+        ${field("Điện thoại", text(person, "dthoaiNNT"))}
+        ${field("Email", text(person, "emailNNT"))}
+        ${field("Địa chỉ", [text(person, "dchiNNT"), text(person, "tenXaNNT"), text(person, "tenTinhNNT")].filter(Boolean).join(", "), true)}
+        ${field("Cơ quan thuế quản lý", text(tax, "tenCQTNoiNop"), true)}
+      </div>
+
+      <div class="section">II. Bảng kê bất động sản cho thuê</div>
+      <table>
+        <thead><tr><th>STT</th><th>Mã địa điểm<br>kinh doanh</th><th>Địa chỉ bất động sản</th><th>Thời hạn thuê</th><th>Doanh thu<br>chịu thuế</th><th>Thuế GTGT</th><th>Thuế TNCN</th></tr></thead>
+        <tbody>${rows.map((r, i) => `<tr>
+          <td class="center">${i + 1}</td><td class="center">${escape(text(r, "ct04_ma"))}</td>
+          <td>${escape([text(r, "ct04_diaChi"), text(r, "ct05_ten"), text(r, "ct06_ten")].filter(Boolean).join(", "))}</td>
+          <td class="center">${date(text(r, "ct08_tuNgay"))}<br>đến ${date(text(r, "ct08_denNgay"))}</td>
+          <td class="number">${money(text(r, "ct10"))}</td><td class="number">${money(text(r, "ct12_soThue"))}</td><td class="number">${money(text(r, "ct13_soThue"))}</td>
+        </tr>`).join("")}</tbody>
+        <tfoot><tr><td colspan="4" class="center">CỘNG</td><td class="number">${money(text(total, "tongCT15"))}</td><td class="number">${money(text(total, "tongCT18"))}</td><td class="number">${money(text(total, "tongCT19"))}</td></tr></tfoot>
+      </table>
+
+      <div class="section">III. Chi tiết khoản nộp</div>
+      <table>
+        <thead><tr><th>STT</th><th>Địa điểm kinh doanh</th><th>Khoản nộp</th><th>Hạn nộp</th><th>Số tiền (đồng)</th></tr></thead>
+        <tbody>${payments.map((p, i) => `<tr><td class="center">${i + 1}</td><td>${escape(text(p, "ct20_ten"))}</td><td>${escape(text(p, "ct21_ten"))}</td><td class="center">${date(text(p, "ct28"))}</td><td class="number">${money(text(p, "ct22"))}</td></tr>`).join("")}</tbody>
+        <tfoot><tr><td colspan="4" class="center">TỔNG SỐ TIỀN PHẢI NỘP</td><td class="number">${money(text(main, "tong_sotienCT29"))}</td></tr></tfoot>
+      </table>
+
+      <div class="summary">
+        <div><span>Thuế GTGT phải nộp</span><b>${money(text(individual, "ct11"))} đồng</b></div>
+        <div><span>Thuế TNCN phải nộp</span><b>${money(text(individual, "ct17"))} đồng</b></div>
+        <div><span>Tổng tiền thuế phải nộp</span><b>${money(text(individual, "ct12"))} đồng</b></div>
+      </div>
+      <div class="signatures"><div><b>NGƯỜI NỘP THUẾ</b><br><i>(Ký, ghi rõ họ tên)</i><div class="signature-space"></div><b>${escape(text(person, "tenNNT"))}</b></div><div><i>Ngày ${date(text(tax, "ngayKy"))}</i><br><b>ĐẠI DIỆN CƠ QUAN THUẾ</b><br><i>(Ký, đóng dấu)</i></div></div>`;
+                document.querySelector("#hint").textContent = "Đã đọc tờ khai: " + text(tax, "tenTKhai") + ".";
+            }
+            async function loadFile(file) {
+                try { render(await file.text()); } catch (error) { document.querySelector("#hint").textContent = "Lỗi: " + error.message; }
+            }
+
+            document.querySelector("#xmlFile").addEventListener("change", e => e.target.files[0] && loadFile(e.target.files[0]));
+            document.querySelector("#printPdf").addEventListener("click", () => window.print());
+
+        })();
+    </script>
+</body>
+
+</html>
