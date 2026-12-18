@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thông báo doanh thu cho thuê BĐS</title>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; background:#d9d9d9; color:#000; font-family:"Times New Roman",serif; font-size:12px; }
+    .tools { position:sticky; top:0; z-index:2; display:flex; justify-content:center; gap:8px; padding:9px; background:#1f2933; font-family:Arial,sans-serif; }
+    .tools button,.tools label { padding:8px 13px; border:1px solid #aeb8bf; border-radius:3px; background:#fff; color:#17212b; font-size:13px; cursor:pointer; }
+    .tools label { display:inline-block; } .tools input { display:none; }
+    #paper { width:210mm; min-height:297mm; margin:12px auto; padding:8mm 9mm 7mm; background:#fff; box-shadow:0 1px 9px #0006; }
+    .empty { margin:100px 0; color:#777; text-align:center; font:15px Arial,sans-serif; }
+    .page { display:none; }.loaded .page { display:block; }.loaded .empty { display:none; }
+    .top { position:relative; min-height:92px; text-align:center; }
+    .country { font-weight:bold; text-transform:uppercase; line-height:1.13; }.country .line { width:150px; margin:3px auto 10px; border-top:1px solid #000; }
+    .form { position:absolute; top:0; right:0; width:104px; padding:4px; border:1px solid #000; text-align:center; font-size:10px; line-height:1.1; }
+    .form b { font-size:11px; }.form i { display:block; margin-top:3px; font-size:9px; }
+    h1 { width:75%; margin:0 auto 5px; font-size:14px; line-height:1.13; text-align:center; text-transform:uppercase; }
+    .subtitle { text-align:center; font-style:italic; font-size:11px; }
+    .period { margin:12px 0 7px; text-align:center; font-weight:bold; }.period span { display:inline-block; min-width:62px; border-bottom:1px dotted #000; }
+    .checks { margin:4px 0 8px; line-height:1.45; }.check { display:block; }.box { display:inline-block; width:11px; height:11px; margin:0 4px; border:1px solid #000; vertical-align:-1px; text-align:center; font:10px Arial; }
+    .note { margin:4px 0 10px; font-size:10px; font-style:italic; }
+    .data { margin:2px 0; line-height:1.28; }.data b { font-weight:bold; }.code { font-weight:bold; }
+    .section { margin:13px 0 7px; font-weight:bold; text-transform:uppercase; font-size:13px; }
+    .unit { margin:-5px 2px 3px; text-align:right; font-size:10px; font-style:italic; }
+    table { width:100%; border-collapse:collapse; font-size:10.5px; } th,td { border:1px solid #777; padding:3px 4px; } th { text-align:center; vertical-align:middle; font-weight:bold; } td { vertical-align:top; }
+    .center { text-align:center; }.right { text-align:right; }.indicator { width:58%; }.amount { width:11%; }.small { font-size:9px; }
+    .total td { font-weight:bold; }.notice { margin:7px 0; font-size:10px; font-style:italic; }.statement { margin:9px 0 17px; font-style:italic; }
+    .sign { display:grid; grid-template-columns:1fr 1fr; min-height:112px; text-align:center; }.sign .left { text-align:left; }.sign .date { font-style:italic; }.sign b { display:block; margin-top:8px; }.sign i { font-size:10px; }
+    .footer { border-top:1px solid #000; padding-top:5px; font-size:9px; line-height:1.1; }.footer b { font-size:10px; }.footer p { margin:2px 0; }
+    @media print { @page { size:A4; margin:5mm; } body { background:#fff; } .tools { display:none; } #paper { width:auto; min-height:0; margin:0; padding:4mm; box-shadow:none; } }
+    @media(max-width:850px) { #paper { width:100%; min-height:auto; margin:0; padding:13px 9px; } .form { position:static; margin:6px 0 6px auto; } h1 { width:100%; } table { font-size:9px; } }
+  </style>
+</head>
+<body>
+  <div class="tools">
+    <label for="xmlFile">Chọn file XML</label>
+    <input id="xmlFile" type="file" accept=".xml,text/xml,application/xml">
+    <button id="print" type="button">In / Lưu PDF</button>
+  </div>
+
+  <main id="paper">
+    <p class="empty">Chưa có dữ liệu XML. Bấm “Chọn file XML” để hiển thị tờ khai.</p>
+    <article class="page">
+      <header class="top">
+        <div class="country">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br>Độc lập - Tự do - Hạnh phúc<div class="line"></div></div>
+        <aside class="form"><b>Mẫu số: 01/BĐS</b><i>(Kèm theo Thông tư số 100/2021/TT-BTC ngày 15 tháng 11 năm 2021 của Bộ trưởng Bộ Tài chính)</i></aside>
+        <h1>Thông báo doanh thu / Tờ khai thuế đối với hoạt động cho thuê bất động sản</h1>
+        <div class="subtitle">(Áp dụng đối với cá nhân có hoạt động cho thuê bất động sản)</div>
+        <div class="period">[01] Kỳ tính thuế: <span id="period"></span></div>
+        <div class="period">[02] Lần đầu: <span id="firstTime"></span></div>
+      </header>
+
+      <div class="checks">
+        <span class="check"><span class="box" id="below"></span>Cá nhân có thuế bất động sản trong năm doanh thu năm từ 01 tỷ đồng trở xuống</span>
+        <span class="check"><span class="box" id="above"></span>Cá nhân có thuế bất động sản có doanh thu năm từ 01 tỷ đồng</span>
+        <span class="check"><span class="box" id="adjust"></span>Cho phép điều chỉnh, bổ sung tờ khai lần đầu theo quy định</span>
+      </div>
+      <p class="note">Ghi chú: Trường hợp tờ khai được điều chỉnh, bổ sung, ghi rõ lý do điều chỉnh.</p>
+
+      <div class="data"><b>[04] Tên người nộp thuế:</b> <span id="name"></span></div>
+      <div class="data"><b>[05] Mã số thuế:</b> <span id="taxCode"></span></div>
+      <div class="data"><b>[06] Địa chỉ kinh doanh:</b> <span id="address"></span></div>
+      <div class="data"><b>[06.1] Tên cơ quan thuế:</b> <span id="taxOffice"></span></div>
+      <div class="data"><b>[06.2] Mã số địa điểm kinh doanh:</b> <span id="businessCode"></span></div>
+      <div class="data"><b>[07.1] Số điện thoại nơi nộp tờ khai:</b> <span id="phone"></span></div>
+      <div class="data"><b>[07.2] Số phương thức khác:</b> <span id="email"></span></div>
+      <div class="data"><b>[07.3] Tỉnh/Thành phố:</b> <span id="city"></span></div>
+      <div class="data"><b>[08] Tổ chức/cá nhân khai, nộp thay theo ủy quyền (nếu có):</b></div>
+      <div class="data"><b>[08.1] Mã số thuế:</b></div>
+      <div class="data"><b>[08.2] Văn bản ủy quyền (nếu có):</b></div>
+      <div class="data"><b>[09] Tên đại lý thuế (nếu có):</b></div>
+      <div class="data"><b>[09.1] Mã số thuế:</b></div>
+
+      <div class="section">A. Kê khai thông tin tính thuế</div>
+      <div class="unit">Đơn vị tiền: Đồng Việt Nam</div>
+      <table>
+        <thead><tr><th style="width:7%">STT</th><th class="indicator">Chỉ tiêu</th><th style="width:12%">Mã chỉ tiêu</th><th class="amount">Số tiền</th></tr></thead>
+        <tbody id="mainRows"></tbody>
+      </table>
+      <p class="notice">(*) Trường hợp cá nhân có doanh thu từ 50.000.000 đồng trở lên thuộc diện chịu thuế GTGT và thuế TNCN của năm dương lịch.</p>
+
+      <div class="section">B. Hỗ trợ thông tin nộp thuế</div>
+      <div class="unit">Đơn vị tiền: Đồng Việt Nam</div>
+      <table>
+        <thead><tr><th>STT<br>[19]</th><th>Mã địa điểm<br>kinh doanh<br>[20]</th><th>Nội dung các khoản<br>nộp NSNN<br>[21]</th><th>Số tiền<br>[22]</th><th>Chương<br>[23]</th><th>Tiểu mục<br>[24]</th><th>Mã địa bàn hành chính<br>[25]</th><th>Cơ quan thu<br>[26]</th><th>Cơ quan thuế<br>[27]</th><th>Hạn nộp thuế<br>[28]</th></tr></thead>
+        <tbody id="paymentRows"></tbody>
+        <tfoot><tr><td colspan="3" class="right">Tổng cộng</td><td id="paymentTotal" class="right"></td><td colspan="6"></td></tr></tfoot>
+      </table>
+
+      <p class="statement">Tôi cam đoan số liệu khai trên là đúng và chịu trách nhiệm trước pháp luật về số liệu đã khai.</p>
+      <div class="sign">
+        <div class="left"><b>NHÂN VIÊN ĐẠI LÝ THUẾ</b>Họ và tên:<br>Chứng chỉ hành nghề số:</div>
+        <div><div class="date" id="signDate"></div><b>NGƯỜI NỘP THUẾ hoặc<br>ĐẠI DIỆN HỢP PHÁP CỦA NGƯỜI NỘP THUẾ</b><i>(Ký, ghi rõ họ tên; chức danh và đóng dấu nếu có)</i></div>
+      </div>
+      <footer class="footer"><b>Ghi chú:</b><p>- Chỉ tiêu [06], [06.1], [06.2]: khai một lần khi cá nhân chưa gửi Thông báo có sai khác so với thông tin đã đăng ký thuế.</p><p>- Người nộp thuế có trách nhiệm nộp đúng, đủ các khoản thuế theo thông báo của cơ quan thuế.</p><p>- Trường hợp phát sinh thay đổi thông tin thì khai lại hoặc khai bổ sung theo quy định.</p></footer>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const byId = id => document.getElementById(id);
+      const node = (root, tag) => root.getElementsByTagNameNS("*", tag)[0] || null;
+      const nodes = (root, tag) => [...root.getElementsByTagNameNS("*", tag)];
+      const value = (root, tag) => node(root, tag)?.textContent.trim() || "";
+      const number = val => val === "" ? "" : Number(val).toLocaleString("vi-VN");
+      const date = val => /^\\d{4}-\\d{2}-\\d{2}$/.test(val) ? `${val.slice(8,10)}/${val.slice(5,7)}/${val.slice(0,4)}` : val;
+      const set = (id, val) => byId(id).textContent = val || "";
+      const checked = (id, val) => byId(id).textContent = val === "true" ? "✓" : "";
+
+      function draw(xmlText) {
+        const xml = new DOMParser().parseFromString(xmlText, "application/xml");
+        if (xml.querySelector("parsererror")) throw Error("File XML không hợp lệ.");
+        const tax = node(xml, "TKhaiThue"), person = node(xml, "NNT"), main = node(xml, "CTieuTKhaiChinh");
+        if (!tax || !person || !main) throw Error("Không nhận diện được hồ sơ khai thuế.");
+        const header = node(main, "Header"), personal = node(main, "CaNhanKeKhai");
+        set("period", value(tax, "kyKKhai")); set("firstTime", value(tax, "soLan"));
+        checked("below", value(header, "doanhThuDuoiNguong")); checked("above", value(header, "doanhThuTrenNguong")); checked("adjust", value(header, "dieuChinhToKhai"));
+        set("name", value(person, "tenNNT")); set("taxCode", value(person, "mst"));
+        set("address", [value(person,"dchiNNT"),value(person,"tenXaNNT"),value(person,"tenTinhNNT")].filter(Boolean).join(", "));
+        set("taxOffice", value(tax,"tenCQTNoiNop")); set("businessCode", value(header,"ct06_ma"));
+        set("phone", value(person,"dthoaiNNT")); set("email", value(person,"emailNNT")); set("city", value(person,"tenTinhNNT"));
+        set("signDate", `Ngày ${date(value(tax,"ngayKy"))}`);
+
+        const labels = [
+          ["Tổng doanh thu phát sinh trong kỳ","09","ct09"],["Doanh thu tính thuế TNCN ở mức trên ngưỡng (*)","10","ct10"],
+          ["Tổng số thuế GTGT phải nộp [11] = [09] x 5%","11","ct11"],["Tổng số thuế TNCN phải nộp [12] = ([09] - [10]) x 5%","12","ct12"],
+          ["Tiền phạt, tiền chậm nộp liên quan đến khoản được thuê tài sản nộp đúng (nếu có)","13","ct13"],
+          ["Tiền phạt, tiền chậm nộp liên quan đến khoản điều chỉnh [13] = [12] x 5%","14","ct14"],
+          ["Tổng số thuế TNCN phải nộp [15]=[12]+[14]","15","ct15"],["Số thuế TNCN được giảm theo Nghị quyết, hết thời hạn","16","ct16"],
+          ["Số thuế TNCN còn phải nộp","17","ct17"],["Tổng tiền thuế phải nộp [18]=[11]+[17]","18","ct18"]
+        ];
+        byId("mainRows").innerHTML = labels.map((r,i) => `<tr><td class="center">${i+1}</td><td>${r[0]}</td><td class="center">[${r[1]}]</td><td class="right">${number(value(personal,r[2]))}</td></tr>`).join("");
+
+        const info = node(main,"HoTroThongTinNopThue"), payments = info ? nodes(info,"ChiTietThongTinNopTHue") : [];
+        byId("paymentRows").innerHTML = payments.map((p,i) => `<tr><td class="center">${i+1}</td><td>${value(p,"ct20_ma")}</td><td>${value(p,"ct21_ten")}</td><td class="right">${number(value(p,"ct22"))}</td><td>${value(p,"ct23_ma")}</td><td>${value(p,"ct24_ma")}</td><td>${value(p,"ct25_maDBHC")}</td><td>${value(p,"ct26_tenCQThu")}</td><td>${value(p,"ct27_tenCQThue")}</td><td class="center">${date(value(p,"ct28"))}</td></tr>`).join("");
+        set("paymentTotal", number(value(info,"tong_sotienCT29")));
+        byId("paper").classList.add("loaded");
+      }
+      byId("xmlFile").addEventListener("change", async event => {
+        if (!event.target.files[0]) return;
+        try { draw(await event.target.files[0].text()); }
+        catch (error) { alert(error.message); }
+      });
+      byId("print").addEventListener("click", () => window.print());
+    })();
+  </script>
+</body>
+</html>
